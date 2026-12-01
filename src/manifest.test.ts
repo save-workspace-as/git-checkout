@@ -38,6 +38,12 @@ describe('guidelines for views and settings', () => {
     assert.deepEqual(views.filter((view) => !view.icon || !view.contextualTitle).map((view) => view.id), []);
   });
 
+  it('gives every view its own contextual title, so tabs of moved views are told apart', () => {
+    const views = Object.values(manifest.contributes?.views ?? {}).flat();
+    const titles = views.map((view) => view.contextualTitle);
+    assert.equal(new Set(titles).size, titles.length);
+  });
+
   it('tags the setting that contacts an online service', () => {
     assert.deepEqual(manifest.contributes?.configuration?.properties?.['gitCheckout.graph.gravatar']?.tags, ['usesOnlineServices']);
   });
