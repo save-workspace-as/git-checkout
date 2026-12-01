@@ -15,6 +15,64 @@
 
 To clone, press **Ctrl+N** (**Cmd+Shift+N**), choose **Clone Repository…** in the empty sidebar, or run **Clone…** from Quick Launch.
 
+## See it in action
+
+### Browse the history
+
+![Clicking a commit in the graph lists its changed files in the sidebar, and a file opens its diff in a tab](docs/usage/graph.gif)
+
+- Scroll the commit graph, then click a commit: the **Commit** section lists the files it changed.
+- Click a file to open its diff in a tab beside the graph.
+
+### Search with filters
+
+![Searching the graph with author, date and path filters, then stepping through the matches](docs/usage/search.gif)
+
+- Combine words with filters such as `author:`, `since:` and `path:`; the matching commits are highlighted and the field counts them.
+- **Enter** jumps to the next match.
+
+### Follow the active branch
+
+![Filtering the graph to the checked-out branch and showing all branches again](docs/usage/active-branch.gif)
+
+- **Ctrl+Shift+A** (**Cmd+Shift+A**) keeps only the commits of the checked-out branch, with their branch and tag labels. A banner says so, and **Show All Branches** brings the rest back.
+
+### Branches, tags, stashes and worktrees
+
+![Expanding branches, hovering a stash, and listing the tags in the sidebar](docs/usage/sidebar.gif)
+
+- The **Repository** section of the sidebar lists branches, remotes, tags, stashes, worktrees and submodules. Hover a stash for its details, and use the filter button to narrow the branches.
+
+### Act on any commit
+
+![Right-clicking a commit to see checkout, cherry-pick, rebase, fixup, split and compare actions](docs/usage/context-menu.gif)
+
+- Right-click a commit for branch and tag, merge and rebase, cherry-pick, revert, reset, edit message, interactive rebase, fixup, squash, split, compare, patches and archives.
+
+### Browse files as they were
+
+![Opening folders in the File Tree of a selected commit](docs/usage/file-tree.gif)
+
+- Select a commit and the **File Tree** shows the repository as it was then. Open a file to see it at that commit.
+
+### Know who changed each line
+
+![Inline blame at the end of the current line, and in the status bar](docs/usage/blame.gif)
+
+- Put the cursor on a line to see who last changed it, at the end of the line and in the status bar. Hover for the commit and its quick actions.
+
+### Stage and commit
+
+![Opening the diffs of changed files, staging them one by one, and committing with a message](docs/usage/changes.gif)
+
+- Click a change to open its diff, press **Ctrl+Shift+S** (**Cmd+S**) to stage it, then write a message and press **Ctrl+Enter** (**Cmd+Enter**) to commit.
+
+### Run any action from one list
+
+![Quick Launch filtered by "stash" and moved through with the arrow keys](docs/usage/quick-launch.gif)
+
+- **Ctrl+Alt+Shift+K** (**Cmd+Alt+Shift+K**) opens Quick Launch. Type to filter every repository action, then **Enter** to run one.
+
 ## A sidebar for the whole repository
 
 Everything sits in one container, top to bottom, and each part folds away. Anything that needs width, such as a diff, opens as a tab in the main area, like a file does.
