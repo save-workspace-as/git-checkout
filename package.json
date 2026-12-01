@@ -1665,6 +1665,29 @@
           "description": "%config.gitCheckout.branch.rememberCheckout.description%",
           "type": "boolean"
         },
+        "gitCheckout.changes.hideUntracked": {
+          "default": false,
+          "description": "%config.gitCheckout.changes.hideUntracked.description%",
+          "type": "boolean"
+        },
+        "gitCheckout.changes.showIgnored": {
+          "default": false,
+          "description": "%config.gitCheckout.changes.showIgnored.description%",
+          "type": "boolean"
+        },
+        "gitCheckout.changes.viewMode": {
+          "default": "list",
+          "description": "%config.gitCheckout.changes.viewMode.description%",
+          "type": "string",
+          "enum": [
+            "list",
+            "tree"
+          ],
+          "enumDescriptions": [
+            "%config.gitCheckout.changes.viewMode.list%",
+            "%config.gitCheckout.changes.viewMode.tree%"
+          ]
+        },
         "gitCheckout.checkout.updateSubmodules": {
           "default": true,
           "description": "%config.gitCheckout.checkout.updateSubmodules.description%",
@@ -1696,6 +1719,19 @@
           "description": "%config.gitCheckout.commit.subjectWarningLength.description%",
           "minimum": 0,
           "type": "number"
+        },
+        "gitCheckout.commitFiles.viewMode": {
+          "default": "flat",
+          "description": "%config.gitCheckout.commitFiles.viewMode.description%",
+          "type": "string",
+          "enum": [
+            "flat",
+            "tree"
+          ],
+          "enumDescriptions": [
+            "%config.gitCheckout.commitFiles.viewMode.flat%",
+            "%config.gitCheckout.commitFiles.viewMode.tree%"
+          ]
         },
         "gitCheckout.customCommands": {
           "default": [],
@@ -1736,9 +1772,41 @@
           "description": "%config.gitCheckout.diff.changeMarks.description%",
           "type": "boolean"
         },
+        "gitCheckout.diff.contextLines": {
+          "default": 3,
+          "description": "%config.gitCheckout.diff.contextLines.description%",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 96
+        },
+        "gitCheckout.diff.fullFile": {
+          "default": false,
+          "description": "%config.gitCheckout.diff.fullFile.description%",
+          "type": "boolean"
+        },
+        "gitCheckout.diff.ignoreWhitespace": {
+          "default": false,
+          "description": "%config.gitCheckout.diff.ignoreWhitespace.description%",
+          "type": "boolean"
+        },
+        "gitCheckout.diff.showInvisibles": {
+          "default": false,
+          "description": "%config.gitCheckout.diff.showInvisibles.description%",
+          "type": "boolean"
+        },
+        "gitCheckout.diff.sideBySide": {
+          "default": false,
+          "description": "%config.gitCheckout.diff.sideBySide.description%",
+          "type": "boolean"
+        },
         "gitCheckout.diff.syntaxHighlighting": {
           "default": true,
           "description": "%config.gitCheckout.diff.syntaxHighlighting.description%",
+          "type": "boolean"
+        },
+        "gitCheckout.diff.wrapLines": {
+          "default": false,
+          "description": "%config.gitCheckout.diff.wrapLines.description%",
           "type": "boolean"
         },
         "gitCheckout.externalDiff.enabled": {
@@ -1837,6 +1905,11 @@
           "tags": [
             "usesOnlineServices"
           ],
+          "type": "boolean"
+        },
+        "gitCheckout.pullRequests.showClosed": {
+          "default": false,
+          "description": "%config.gitCheckout.pullRequests.showClosed.description%",
           "type": "boolean"
         },
         "gitCheckout.shortcuts.enabled": {

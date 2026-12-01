@@ -1,3 +1,4 @@
+import { affectsViewOptions, migrateLegacyViewOptions, readChangesView, readCommitDiffView } from '../core/viewOptions';
 import { coalesced } from '../core/coalesced';
 import * as l10n from '@vscode/l10n';
 import * as path from 'path';
@@ -49,7 +50,6 @@ import { openPullRequestWithAi } from '../features/pullRequests/pullRequestDraft
 import { PathHistoryService } from '../features/history/pathHistoryService';
 import { type CommitFileAction } from '../features/history/commitFileActions';
 import {
-  parseStoredDiffView,
   type CommitDiffViewOptions } from '../shared/diff/commitDiffPresentation';
 import { editorTokenColorsFromRules } from '../shared/diff/editorTokenColors';
 import type { HostMessage, WebviewMessage } from '../shared/protocol';
@@ -63,7 +63,6 @@ import {
 import { hideBuiltInScm } from '../ui/scmVisibility';
 import { copyTextToClipboard } from './clipboardHost';
 import {
-  parseStoredChangesView,
   splitCommitMessage,
   type ChangesViewOptions } from '../shared/changes/changesProtocol';
 import { githubRepositoryFor, openGitHubIssueLink, openRemoteInBrowser, readAutolinks } from '../features/history/githubLinkHost';
@@ -167,10 +166,10 @@ function getWebviewHtml(
 
 import { SyncController } from '../features/sync/SyncController';
 
-import { ChangesController, CHANGES_VIEW_STATE_KEY } from '../features/changes/ChangesController';
+import { ChangesController } from '../features/changes/ChangesController';
 import { MergeResolverController } from '../features/conflicts/MergeResolverController';
 
-import { COMMIT_FILE_LIST_MODE_STATE_KEY, CommitDetailsController, DIFF_VIEW_STATE_KEY } from '../features/history/CommitDetailsController';
+import { CommitDetailsController } from '../features/history/CommitDetailsController';
 
 import { GraphController } from '../features/graph/GraphController';
 
@@ -354,12 +353,14 @@ export class GitCheckoutPanelManager implements vscode.Disposable {
     this.repoOperationService = new RepoOperationService(gitService, cliRegistry);
     this.bisectService = new BisectService(cliRegistry);
 
-    this.commitDiffView = parseStoredDiffView(context.globalState.get(DIFF_VIEW_STATE_KEY));
-    this.changesView = parseStoredChangesView(context.globalState.get(CHANGES_VIEW_STATE_KEY));
+    this.commitDiffView = readCommitDiffView();
+    this.changesView = readChangesView();
     this.changes.publishChangesViewContext();
     this.details.publishCommitDiffContext();
-    this.details.restoreCommitFileListMode(context.globalState.get(COMMIT_FILE_LIST_MODE_STATE_KEY));
+    this.details.reloadViewOptionsFromSettings();
     this.details.publishCommitFileListContext();
+    // Options saved by earlier versions move into settings once; the change they make reaches the views like any edit.
+    void migrateLegacyViewOptions(context.globalState);
     // What is out of sight is not kept up to date: a change is read once when the graph, or the Changes views, come back
     // on screen, and a window in the background reads nothing.
     this.graphActivity = new Activity(() => windowFocus.active && this.panel?.visible === true);
@@ -408,6 +409,10 @@ export class GitCheckoutPanelManager implements vscode.Disposable {
           if (this.panel) {
             void this.graph.sendGraphInitial();
           }
+        }
+        if (affectsViewOptions(event)) {
+          this.changes.reloadChangesViewFromSettings();
+          this.details.reloadViewOptionsFromSettings();
         }
         if (event.affectsConfiguration('gitCheckout.commit.subjectWarningLength') || event.affectsConfiguration('gitCheckout.commit.subjectLengthLimit')) {
           this.changesSlot.post({ type: 'changesSubjectLimits', limits: this.gitSettings.commitSubjectLimits() });

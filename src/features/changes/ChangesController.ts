@@ -1,3 +1,4 @@
+import { readChangesView, saveChangesView } from '../../core/viewOptions';
 import { coalesced } from '../../core/coalesced';
 import * as l10n from '@vscode/l10n';
 import * as path from 'path';
@@ -21,7 +22,6 @@ import type { GitCheckoutPanelManager } from '../../panel/gitCheckoutPanelManage
 import { withProgress } from '../../core/progressNotice';
 
 const log = createLogger('changes');
-export const CHANGES_VIEW_STATE_KEY = 'gitCheckout.changesView';
 
 /** What ChangesController needs from the window that owns it. */
 export type ChangesContext = Pick<
@@ -63,11 +63,27 @@ export class ChangesController {
   /** Changes the Changes tab's view (tree, list, ignored and untracked files) and keeps the choice. */
   updateChangesView(change: Partial<ChangesViewOptions>): void {
     this.ctx.changesView = { ...this.ctx.changesView, ...change };
-    void this.ctx.context.globalState.update(CHANGES_VIEW_STATE_KEY, this.ctx.changesView);
+    void saveChangesView(this.ctx.changesView);
     this.publishChangesViewContext();
     this.ctx.changesSlot.post({ type: 'changesView', options: this.ctx.changesView });
     void this.updateChangesTitles();
     if ('showIgnored' in change) {
+      void this.sendWorkingCopySnapshot();
+    }
+  }
+
+  /** Takes the options from the settings after they were edited there, and repaints what shows them. */
+  reloadChangesViewFromSettings(): void {
+    const next = readChangesView();
+    const before = this.ctx.changesView;
+    if (next.mode === before.mode && next.hideUntracked === before.hideUntracked && next.showIgnored === before.showIgnored) {
+      return;
+    }
+    this.ctx.changesView = next;
+    this.publishChangesViewContext();
+    this.ctx.changesSlot.post({ type: 'changesView', options: next });
+    void this.updateChangesTitles();
+    if (next.showIgnored !== before.showIgnored) {
       void this.sendWorkingCopySnapshot();
     }
   }
