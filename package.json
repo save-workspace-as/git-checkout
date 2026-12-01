@@ -4559,7 +4559,7 @@
           "name": "%view.gitCheckout.repositories.name%",
           "type": "tree",
           "icon": "resources/git-checkout.svg",
-          "contextualTitle": "%extension.displayName%",
+          "contextualTitle": "%view.gitCheckout.repositories.contextualTitle%",
           "initialSize": 2
         },
         {
@@ -4567,7 +4567,7 @@
           "name": "%view.gitCheckout.commitForm.name%",
           "type": "webview",
           "icon": "resources/git-checkout.svg",
-          "contextualTitle": "%extension.displayName%",
+          "contextualTitle": "%view.gitCheckout.commitForm.contextualTitle%",
           "initialSize": 2
         },
         {
@@ -4575,11 +4575,11 @@
           "name": "%view.gitCheckout.changes.name%",
           "type": "tree",
           "icon": "resources/git-checkout.svg",
-          "contextualTitle": "%extension.displayName%",
+          "contextualTitle": "%view.gitCheckout.changes.contextualTitle%",
           "initialSize": 6
         },
         {
-          "contextualTitle": "%extension.displayName%",
+          "contextualTitle": "%view.gitCheckout.commitFiles.contextualTitle%",
           "icon": "resources/git-checkout.svg",
           "id": "gitCheckout.commitFiles",
           "name": "%view.gitCheckout.commitFiles.name%",
@@ -4589,7 +4589,7 @@
           "initialSize": 4
         },
         {
-          "contextualTitle": "%extension.displayName%",
+          "contextualTitle": "%view.gitCheckout.tree.contextualTitle%",
           "icon": "resources/git-checkout.svg",
           "id": "gitCheckout.tree",
           "name": "%view.gitCheckout.tree.name%",
@@ -4603,7 +4603,7 @@
           "name": "%view.gitCheckout.sidebar.name%",
           "type": "tree",
           "icon": "resources/git-checkout.svg",
-          "contextualTitle": "%extension.displayName%",
+          "contextualTitle": "%view.gitCheckout.sidebar.contextualTitle%",
           "visibility": "collapsed",
           "initialSize": 4
         },
@@ -4613,7 +4613,7 @@
           "type": "tree",
           "when": "gitCheckout.pullRequestsAvailable",
           "icon": "resources/git-checkout.svg",
-          "contextualTitle": "%extension.displayName%",
+          "contextualTitle": "%view.gitCheckout.sidebar.pullRequests.contextualTitle%",
           "visibility": "collapsed",
           "initialSize": 3
         }
