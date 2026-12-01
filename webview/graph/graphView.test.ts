@@ -175,6 +175,13 @@ describe('commit graph', () => {
     assert.equal(badges[2].hasAttribute('data-vscode-context'), false);
   });
 
+  it('does not cut a label short: the stylesheet gives .graph-ref no width limit and its name no ellipsis', () => {
+    const css = readFileSync(join(__dirname, '..', 'styles.css'), 'utf8');
+    const rule = (selector: string) => new RegExp(`\\n\\${selector} \\{([^}]*)\\}`).exec(css)![1];
+    assert.doesNotMatch(rule('.graph-ref'), /max-width|overflow/);
+    assert.doesNotMatch(rule('.graph-ref-name'), /overflow|text-overflow/);
+  });
+
   it('colors a row\'s labels with the color of its lane, and the stylesheet does not reset it', () => {
     const { graph, rows } = mount();
     graph.handleHostMessage(page([commit('a', [], { refs: [{ kind: 'local', name: 'x' }] })]));
