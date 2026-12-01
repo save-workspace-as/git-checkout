@@ -170,7 +170,7 @@ import { SyncController } from '../features/sync/SyncController';
 import { ChangesController, CHANGES_VIEW_STATE_KEY } from '../features/changes/ChangesController';
 import { MergeResolverController } from '../features/conflicts/MergeResolverController';
 
-import { CommitDetailsController, DIFF_VIEW_STATE_KEY } from '../features/history/CommitDetailsController';
+import { COMMIT_FILE_LIST_MODE_STATE_KEY, CommitDetailsController, DIFF_VIEW_STATE_KEY } from '../features/history/CommitDetailsController';
 
 import { GraphController } from '../features/graph/GraphController';
 
@@ -358,6 +358,7 @@ export class GitCheckoutPanelManager implements vscode.Disposable {
     this.changesView = parseStoredChangesView(context.globalState.get(CHANGES_VIEW_STATE_KEY));
     this.changes.publishChangesViewContext();
     this.details.publishCommitDiffContext();
+    this.details.restoreCommitFileListMode(context.globalState.get(COMMIT_FILE_LIST_MODE_STATE_KEY));
     this.details.publishCommitFileListContext();
     // What is out of sight is not kept up to date: a change is read once when the graph, or the Changes views, come back
     // on screen, and a window in the background reads nothing.

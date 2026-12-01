@@ -7,7 +7,7 @@ import { buildGitCheckoutBlobUri } from '../../core/gitCheckoutUri';
 import { EMPTY_COMMIT_PERSON } from './commitDetailsService';
 import { openCommitFileDiff } from '../changes/workingCopyDiffEditor';
 import { createLogger } from '../../log';
-import type { CommitFileListMode } from '../../shared/history/commitFileList';
+import { parseStoredCommitFileListMode, type CommitFileListMode } from '../../shared/history/commitFileList';
 import type { CommitFileChangeDto } from '../../shared/history/commitDetailsProtocol';
 import type { DiffViewOption } from '../../shared/history/pathHistoryProtocol';
 import { CommitFileActions, type CommitFileAction } from './commitFileActions';
@@ -22,6 +22,7 @@ import type { GitCheckoutPanelManager } from '../../panel/gitCheckoutPanelManage
 
 const log = createLogger('history');
 export const DIFF_VIEW_STATE_KEY = 'gitCheckout.commitDiffView';
+export const COMMIT_FILE_LIST_MODE_STATE_KEY = 'gitCheckout.commitFileListMode';
 
 /** What CommitDetailsController needs from the window that owns it. */
 export type CommitDetailsContext = Pick<
@@ -156,8 +157,14 @@ export class CommitDetailsController {
     });
   }
 
+  /** Takes the mode saved by an earlier session, before anything is shown. */
+  restoreCommitFileListMode(stored: unknown): void {
+    this.commitFileListMode = parseStoredCommitFileListMode(stored);
+  }
+
   setCommitFileListMode(mode: CommitFileListMode): void {
     this.commitFileListMode = mode;
+    void this.ctx.context.globalState.update(COMMIT_FILE_LIST_MODE_STATE_KEY, mode);
     this.publishCommitFileListContext();
     this.pushRevisionLists();
   }
