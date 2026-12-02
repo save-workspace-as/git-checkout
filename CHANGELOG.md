@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.15.0](https://github.com/save-workspace-as/git-checkout/compare/git-checkout-v0.14.0...git-checkout-v0.15.0) (2026-12-02)
+
+
+### Features
+
+* **settings:** keep view options as real settings ([#113](https://github.com/save-workspace-as/git-checkout/issues/113)) ([5e8406b](https://github.com/save-workspace-as/git-checkout/commit/5e8406ba734e1a81e2a292a9293194b3c6d5117d))
+
+
+### Bug Fixes
+
+* **graph:** show every branch and tag label in active-branch mode ([#108](https://github.com/save-workspace-as/git-checkout/issues/108)) ([551d005](https://github.com/save-workspace-as/git-checkout/commit/551d005430c5b88cf4945456702a712554273c13))
+* **graph:** show whole branch and tag names in the labels ([#111](https://github.com/save-workspace-as/git-checkout/issues/111)) ([fb01a66](https://github.com/save-workspace-as/git-checkout/commit/fb01a66851d30310bef7a6f8bc5546d964d0ad88))
+* **history:** remember whether the commit's files are listed flat or as a tree ([#112](https://github.com/save-workspace-as/git-checkout/issues/112)) ([765942e](https://github.com/save-workspace-as/git-checkout/commit/765942ec590e92d34b982adf1c69c4b6755bef32))
+* **views:** name each view when it is moved out of the Git Checkout container ([#110](https://github.com/save-workspace-as/git-checkout/issues/110)) ([6c07794](https://github.com/save-workspace-as/git-checkout/commit/6c0779483971faaedfa2ef6ed78416a65372e269))
+
 ## [0.14.0](https://github.com/save-workspace-as/git-checkout/compare/git-checkout-v0.13.0...git-checkout-v0.14.0) (2026-11-24)
 
 
