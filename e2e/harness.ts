@@ -212,18 +212,16 @@ export async function openFreshFixture(): Promise<void> {
 /** Activates the extension once and opens a new fixture repo before every test in this suite. */
 /** Removes the view options from the user settings, so a test does not start from what an earlier one left. */
 async function resetViewOptions(): Promise<void> {
-  const keys: Record<string, string[]> = {
-    'gitCheckout.changes': ['viewMode', 'hideUntracked', 'showIgnored'],
-    'gitCheckout.commitFiles': ['viewMode'],
-    'gitCheckout.diff': ['ignoreWhitespace', 'contextLines', 'fullFile', 'showInvisibles', 'wrapLines', 'sideBySide'],
-    'gitCheckout.pullRequests': ['showClosed'],
-  };
-  for (const [section, names] of Object.entries(keys)) {
-    const config = vscode.workspace.getConfiguration(section);
-    for (const name of names) {
-      if (config.inspect(name)?.globalValue !== undefined) {
-        await config.update(name, undefined, vscode.ConfigurationTarget.Global);
-      }
+  const config = vscode.workspace.getConfiguration('gitCheckout');
+  const keys = [
+    'changes.viewMode', 'changes.hideUntracked', 'changes.showIgnored',
+    'commitFiles.viewMode',
+    'diff.ignoreWhitespace', 'diff.contextLines', 'diff.fullFile', 'diff.showInvisibles', 'diff.wrapLines', 'diff.sideBySide',
+    'pullRequests.showClosed',
+  ];
+  for (const key of keys) {
+    if (config.inspect(key)?.globalValue !== undefined) {
+      await config.update(key, undefined, vscode.ConfigurationTarget.Global);
     }
   }
 }
