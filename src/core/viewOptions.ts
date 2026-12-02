@@ -32,13 +32,15 @@ export function readChangesView(): ChangesViewOptions {
   };
 }
 
-export async function saveChangesView(options: ChangesViewOptions): Promise<void> {
-  const config = vscode.workspace.getConfiguration(CHANGES);
-  await Promise.all([
-    writeIfChanged(config, 'viewMode', options.mode),
-    writeIfChanged(config, 'hideUntracked', options.hideUntracked),
-    writeIfChanged(config, 'showIgnored', options.showIgnored),
-  ]);
+export function saveChangesView(options: ChangesViewOptions): Promise<void> {
+  return inOrder(async () => {
+    const config = vscode.workspace.getConfiguration(CHANGES);
+    await Promise.all([
+      writeIfChanged(config, 'viewMode', options.mode),
+      writeIfChanged(config, 'hideUntracked', options.hideUntracked),
+      writeIfChanged(config, 'showIgnored', options.showIgnored),
+    ]);
+  });
 }
 
 /** The diff options of the settings; `swapped` is not one, it lasts as long as the window. */
@@ -60,16 +62,18 @@ export function readCommitDiffView(swapped = false): CommitDiffViewOptions {
   };
 }
 
-export async function saveCommitDiffView(options: CommitDiffViewOptions): Promise<void> {
-  const config = vscode.workspace.getConfiguration(DIFF);
-  await Promise.all([
-    writeIfChanged(config, 'ignoreWhitespace', options.ignoreWhitespace),
-    writeIfChanged(config, 'contextLines', options.contextLines),
-    writeIfChanged(config, 'fullFile', options.fullFile),
-    writeIfChanged(config, 'showInvisibles', options.showInvisibles),
-    writeIfChanged(config, 'wrapLines', options.wrapLines),
-    writeIfChanged(config, 'sideBySide', options.sideBySide),
-  ]);
+export function saveCommitDiffView(options: CommitDiffViewOptions): Promise<void> {
+  return inOrder(async () => {
+    const config = vscode.workspace.getConfiguration(DIFF);
+    await Promise.all([
+      writeIfChanged(config, 'ignoreWhitespace', options.ignoreWhitespace),
+      writeIfChanged(config, 'contextLines', options.contextLines),
+      writeIfChanged(config, 'fullFile', options.fullFile),
+      writeIfChanged(config, 'showInvisibles', options.showInvisibles),
+      writeIfChanged(config, 'wrapLines', options.wrapLines),
+      writeIfChanged(config, 'sideBySide', options.sideBySide),
+    ]);
+  });
 }
 
 export function readCommitFileListMode(): CommitFileListMode {
@@ -77,7 +81,19 @@ export function readCommitFileListMode(): CommitFileListMode {
 }
 
 export function saveCommitFileListMode(mode: CommitFileListMode): Promise<void> {
-  return writeIfChanged(vscode.workspace.getConfiguration(COMMIT_FILES), 'viewMode', mode);
+  return inOrder(() => writeIfChanged(vscode.workspace.getConfiguration(COMMIT_FILES), 'viewMode', mode));
+}
+
+let lastSave: Promise<unknown> = Promise.resolve();
+
+/**
+ * Runs saves one after another. A save reads the settings to see whether its value is already there, so one that starts
+ * while an earlier write is under way would read the old value, skip its write, and let the earlier one win.
+ */
+function inOrder(save: () => Promise<void>): Promise<void> {
+  const run = lastSave.then(save, save);
+  lastSave = run.catch(() => undefined);
+  return run;
 }
 
 /**

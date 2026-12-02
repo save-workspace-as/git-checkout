@@ -210,6 +210,24 @@ export async function openFreshFixture(): Promise<void> {
 }
 
 /** Activates the extension once and opens a new fixture repo before every test in this suite. */
+/** Removes the view options from the user settings, so a test does not start from what an earlier one left. */
+async function resetViewOptions(): Promise<void> {
+  const keys: Record<string, string[]> = {
+    'gitCheckout.changes': ['viewMode', 'hideUntracked', 'showIgnored'],
+    'gitCheckout.commitFiles': ['viewMode'],
+    'gitCheckout.diff': ['ignoreWhitespace', 'contextLines', 'fullFile', 'showInvisibles', 'wrapLines', 'sideBySide'],
+    'gitCheckout.pullRequests': ['showClosed'],
+  };
+  for (const [section, names] of Object.entries(keys)) {
+    const config = vscode.workspace.getConfiguration(section);
+    for (const name of names) {
+      if (config.inspect(name)?.globalValue !== undefined) {
+        await config.update(name, undefined, vscode.ConfigurationTarget.Global);
+      }
+    }
+  }
+}
+
 export function bindExtension(): {
   extension: vscode.Extension<GitCheckoutApi>;
   api: GitCheckoutApi;
@@ -222,6 +240,8 @@ export function bindExtension(): {
     // A headless test window shows no view, so every view is kept up to date as if it did.
     ctx.api.keepViewsFresh(true);
   });
+  // The view options live in the settings, which outlast a test and a run, so each test starts from the defaults.
+  beforeEach(resetViewOptions);
   beforeEach(openFreshFixture);
   // A test that fails while a form is open leaves it open. The next test would then find that form instead of its
   // own and wait out its timeout, and so would every test after it, so a form still open is canceled here.
