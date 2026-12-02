@@ -584,5 +584,20 @@
   "view.gitCheckout.commitFiles.contextualTitle": "Git Checkout: Commit",
   "view.gitCheckout.tree.contextualTitle": "Git Checkout: File Tree",
   "view.gitCheckout.sidebar.contextualTitle": "Git Checkout: Repository",
-  "view.gitCheckout.sidebar.pullRequests.contextualTitle": "Git Checkout: Pull Requests"
+  "view.gitCheckout.sidebar.pullRequests.contextualTitle": "Git Checkout: Pull Requests",
+  "config.gitCheckout.changes.viewMode.description": "How the Changes list shows files: `list` as flat paths, or `tree` inside their folders. The view buttons change it.",
+  "config.gitCheckout.changes.viewMode.list": "Flat paths.",
+  "config.gitCheckout.changes.viewMode.tree": "Files inside their folders.",
+  "config.gitCheckout.changes.hideUntracked.description": "Leave untracked files out of the Changes list. The view menu changes it.",
+  "config.gitCheckout.changes.showIgnored.description": "List ignored files in the Changes list. The view menu changes it.",
+  "config.gitCheckout.commitFiles.viewMode.description": "How the Commit view lists the files of a commit: `flat` as one list, or `tree` inside their folders. The view buttons change it.",
+  "config.gitCheckout.commitFiles.viewMode.flat": "One list.",
+  "config.gitCheckout.commitFiles.viewMode.tree": "Files inside their folders.",
+  "config.gitCheckout.diff.sideBySide.description": "Show diffs with the two sides next to each other. The diff toolbar changes it.",
+  "config.gitCheckout.diff.ignoreWhitespace.description": "Leave whitespace-only changes out of diffs. The diff toolbar changes it.",
+  "config.gitCheckout.diff.wrapLines.description": "Wrap long lines in diffs. The diff toolbar changes it.",
+  "config.gitCheckout.diff.showInvisibles.description": "Show spaces, tabs and line endings in diffs. The diff toolbar changes it.",
+  "config.gitCheckout.diff.fullFile.description": "Show the whole file in diffs, not only the changed parts. The diff toolbar changes it.",
+  "config.gitCheckout.diff.contextLines.description": "How many unchanged lines show around each change in a diff. The diff toolbar changes it.",
+  "config.gitCheckout.pullRequests.showClosed.description": "List closed and merged pull requests in the Pull Requests view. The Show Closed button turns it on."
 }

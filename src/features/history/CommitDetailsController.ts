@@ -7,7 +7,8 @@ import { buildGitCheckoutBlobUri } from '../../core/gitCheckoutUri';
 import { EMPTY_COMMIT_PERSON } from './commitDetailsService';
 import { openCommitFileDiff } from '../changes/workingCopyDiffEditor';
 import { createLogger } from '../../log';
-import { parseStoredCommitFileListMode, type CommitFileListMode } from '../../shared/history/commitFileList';
+import { readCommitDiffView, readCommitFileListMode, saveCommitDiffView, saveCommitFileListMode } from '../../core/viewOptions';
+import type { CommitFileListMode } from '../../shared/history/commitFileList';
 import type { CommitFileChangeDto } from '../../shared/history/commitDetailsProtocol';
 import type { DiffViewOption } from '../../shared/history/pathHistoryProtocol';
 import { CommitFileActions, type CommitFileAction } from './commitFileActions';
@@ -21,8 +22,6 @@ import { revisionPaths } from '../../shared/history/revisionTree';
 import type { GitCheckoutPanelManager } from '../../panel/gitCheckoutPanelManager';
 
 const log = createLogger('history');
-export const DIFF_VIEW_STATE_KEY = 'gitCheckout.commitDiffView';
-export const COMMIT_FILE_LIST_MODE_STATE_KEY = 'gitCheckout.commitFileListMode';
 
 /** What CommitDetailsController needs from the window that owns it. */
 export type CommitDetailsContext = Pick<
@@ -85,7 +84,7 @@ export class CommitDetailsController {
     }
     this.publishCommitDiffContext();
     this.postCommitDiffView();
-    void this.ctx.context.globalState.update(DIFF_VIEW_STATE_KEY, this.ctx.commitDiffView);
+    void saveCommitDiffView(this.ctx.commitDiffView);
     const shown = this.shownDiffFile;
     if (regenerate && shown) {
       void this.sendCommitFileDiff(shown.sha, shown.path, shown.baseSha, shown.oldPath);
@@ -157,14 +156,39 @@ export class CommitDetailsController {
     });
   }
 
-  /** Takes the mode saved by an earlier session, before anything is shown. */
-  restoreCommitFileListMode(stored: unknown): void {
-    this.commitFileListMode = parseStoredCommitFileListMode(stored);
+  /** Takes the options from the settings after they were edited there, and repaints what shows them. */
+  reloadViewOptionsFromSettings(): void {
+    const mode = readCommitFileListMode();
+    if (mode !== this.commitFileListMode) {
+      this.commitFileListMode = mode;
+      this.publishCommitFileListContext();
+      this.pushRevisionLists();
+    }
+    const next = readCommitDiffView(this.ctx.commitDiffView.swapped);
+    const before = this.ctx.commitDiffView;
+    if (JSON.stringify(next) === JSON.stringify(before)) {
+      return;
+    }
+    this.ctx.commitDiffView = next;
+    this.publishCommitDiffContext();
+    this.postCommitDiffView();
+    const regenerate = next.ignoreWhitespace !== before.ignoreWhitespace || next.contextLines !== before.contextLines || next.fullFile !== before.fullFile;
+    const shown = this.shownDiffFile;
+    if (regenerate && shown) {
+      void this.sendCommitFileDiff(shown.sha, shown.path, shown.baseSha, shown.oldPath);
+    }
+    if (regenerate) {
+      void this.ctx.pathHistory?.refreshDiff();
+      const selected = this.ctx.changes.changesSelected;
+      if (selected) {
+        void this.ctx.changes.sendChangesDiff(selected.path, selected.side);
+      }
+    }
   }
 
   setCommitFileListMode(mode: CommitFileListMode): void {
     this.commitFileListMode = mode;
-    void this.ctx.context.globalState.update(COMMIT_FILE_LIST_MODE_STATE_KEY, mode);
+    void saveCommitFileListMode(mode);
     this.publishCommitFileListContext();
     this.pushRevisionLists();
   }

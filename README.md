@@ -220,6 +220,19 @@ Everything sits in one container, top to bottom, and each part folds away. Anyth
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `gitCheckout.diff.syntaxHighlighting` / `changeMarks` | on / on | Color code in diffs; show + and − beside changed lines. |
+| `gitCheckout.diff.sideBySide` / `ignoreWhitespace` / `wrapLines` / `showInvisibles` / `fullFile` | off | The diff toolbar buttons, kept as settings. |
+| `gitCheckout.diff.contextLines` | 3 | Unchanged lines shown around each change (0 to 96). |
+
+### View options
+
+The view buttons write these settings, so they survive a reload, follow you through Settings Sync, and can be set per workspace. Change one in Settings and the open views follow.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `gitCheckout.changes.viewMode` | `list` | The Changes list as flat paths (`list`) or inside folders (`tree`). |
+| `gitCheckout.changes.hideUntracked` / `showIgnored` | off / off | Leave untracked files out of the Changes list; list ignored files in it. |
+| `gitCheckout.commitFiles.viewMode` | `flat` | The Commit view's files as one list (`flat`) or inside folders (`tree`). |
+| `gitCheckout.pullRequests.showClosed` | off | List closed and merged pull requests. The Show Closed button turns it on. |
 
 ### Blame and CodeLens
 

@@ -61,6 +61,8 @@ export class PullRequestStore implements vscode.Disposable {
   private readonly stale = new Set<string>();
   /** Repositories whose closed and merged pull requests were asked for; they are read again with every refresh. */
   private readonly closedWanted = new Set<string>();
+  /** The Show Closed button is writing `gitCheckout.pullRequests.showClosed`, which needs no second read. */
+  private savingShowClosed = false;
   private activity: Activity | undefined;
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChange = this.changed.event;
@@ -74,7 +76,8 @@ export class PullRequestStore implements vscode.Disposable {
         }
       }),
       vscode.workspace.onDidChangeConfiguration((event) => {
-        if (event.affectsConfiguration('gitCheckout.pullRequests')) {
+        // Turning on closed pull requests from the button already reads them; any other change is read again.
+        if (event.affectsConfiguration('gitCheckout.pullRequests') && !this.savingShowClosed) {
           this.refresh();
         }
       }),
@@ -156,6 +159,16 @@ export class PullRequestStore implements vscode.Disposable {
   async showClosed(repoRoot: string): Promise<void> {
     const key = keyOf(repoRoot);
     this.closedWanted.add(key);
+    // Kept in settings, so the closed pull requests are still listed after a reload.
+    const config = vscode.workspace.getConfiguration('gitCheckout.pullRequests');
+    if (config.get<boolean>('showClosed', false) !== true) {
+      this.savingShowClosed = true;
+      try {
+        await config.update('showClosed', true, vscode.ConfigurationTarget.Global);
+      } finally {
+        this.savingShowClosed = false;
+      }
+    }
     const state = this.states.get(key);
     if (state?.kind !== 'ready') {
       return;
@@ -264,7 +277,7 @@ export class PullRequestStore implements vscode.Disposable {
       }
       try {
         const lists = await fetchPullRequestLists(github.repo, session.accessToken);
-        const closed = this.closedWanted.has(key) ? await this.readClosed(github.repo) : undefined;
+        const closed = this.closedWanted.has(key) || vscode.workspace.getConfiguration('gitCheckout.pullRequests').get<boolean>('showClosed', false) ? await this.readClosed(github.repo) : undefined;
         // A reading that fails leaves the closed list that was shown.
         const kept = closed ?? (shown?.kind === 'ready' ? shown.closed : undefined);
         this.finish(repoRoot, { kind: 'ready', repo: github.repo, remote: github.remote, lists, ...(kept ? { closed: kept } : {}) });

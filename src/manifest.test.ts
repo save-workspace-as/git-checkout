@@ -2,6 +2,8 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { DEFAULT_CHANGES_VIEW } from './shared/changes/changesProtocol';
+import { DEFAULT_COMMIT_DIFF_VIEW } from './shared/diff/commitDiffPresentation';
 
 const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as {
   extensionKind?: string[];
@@ -10,7 +12,7 @@ const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 
     commands?: { command: string }[];
     keybindings?: { command: string; key: string; mac?: string; when?: string }[];
     views?: Record<string, { id: string; icon?: string; contextualTitle?: string }[]>;
-    configuration?: { properties?: Record<string, { tags?: string[] }> };
+    configuration?: { properties?: Record<string, { tags?: string[]; default?: unknown; enum?: string[] }> };
   };
   capabilities?: Record<string, { supported?: boolean | string; description?: string }>;
 };
@@ -146,5 +148,46 @@ describe('keyboard shortcuts', () => {
     const list = ['gitCheckout.changes.discard', 'gitCheckout.changes.open', 'gitCheckout.changes.externalDiff', 'gitCheckout.changes.copyPath'];
     const unscoped = bindings.filter((entry) => list.includes(entry.command) && !/focusedView == gitCheckout\.changes/.test(entry.when ?? ''));
     assert.deepEqual(unscoped.map((entry) => `${entry.key} ${entry.command}`), []);
+  });
+});
+
+describe('view options kept as settings', () => {
+  const properties = manifest.contributes?.configuration?.properties ?? {};
+  const defaultOf = (key: string): unknown => properties[key]?.default;
+
+  it('declares a setting for every option a toolbar button flips, with the default the code starts from', () => {
+    assert.deepEqual(
+      {
+        'gitCheckout.changes.viewMode': defaultOf('gitCheckout.changes.viewMode'),
+        'gitCheckout.changes.hideUntracked': defaultOf('gitCheckout.changes.hideUntracked'),
+        'gitCheckout.changes.showIgnored': defaultOf('gitCheckout.changes.showIgnored'),
+        'gitCheckout.commitFiles.viewMode': defaultOf('gitCheckout.commitFiles.viewMode'),
+        'gitCheckout.diff.sideBySide': defaultOf('gitCheckout.diff.sideBySide'),
+        'gitCheckout.diff.ignoreWhitespace': defaultOf('gitCheckout.diff.ignoreWhitespace'),
+        'gitCheckout.diff.wrapLines': defaultOf('gitCheckout.diff.wrapLines'),
+        'gitCheckout.diff.showInvisibles': defaultOf('gitCheckout.diff.showInvisibles'),
+        'gitCheckout.diff.fullFile': defaultOf('gitCheckout.diff.fullFile'),
+        'gitCheckout.diff.contextLines': defaultOf('gitCheckout.diff.contextLines'),
+        'gitCheckout.pullRequests.showClosed': defaultOf('gitCheckout.pullRequests.showClosed'),
+      },
+      {
+        'gitCheckout.changes.viewMode': DEFAULT_CHANGES_VIEW.mode,
+        'gitCheckout.changes.hideUntracked': DEFAULT_CHANGES_VIEW.hideUntracked,
+        'gitCheckout.changes.showIgnored': DEFAULT_CHANGES_VIEW.showIgnored,
+        'gitCheckout.commitFiles.viewMode': 'flat',
+        'gitCheckout.diff.sideBySide': DEFAULT_COMMIT_DIFF_VIEW.sideBySide,
+        'gitCheckout.diff.ignoreWhitespace': DEFAULT_COMMIT_DIFF_VIEW.ignoreWhitespace,
+        'gitCheckout.diff.wrapLines': DEFAULT_COMMIT_DIFF_VIEW.wrapLines,
+        'gitCheckout.diff.showInvisibles': DEFAULT_COMMIT_DIFF_VIEW.showInvisibles,
+        'gitCheckout.diff.fullFile': DEFAULT_COMMIT_DIFF_VIEW.fullFile,
+        'gitCheckout.diff.contextLines': DEFAULT_COMMIT_DIFF_VIEW.contextLines,
+        'gitCheckout.pullRequests.showClosed': false,
+      },
+    );
+  });
+
+  it('lists exactly the modes the views know', () => {
+    assert.deepEqual(properties['gitCheckout.changes.viewMode']?.enum, ['list', 'tree']);
+    assert.deepEqual(properties['gitCheckout.commitFiles.viewMode']?.enum, ['flat', 'tree']);
   });
 });
