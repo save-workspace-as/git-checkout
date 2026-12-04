@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { CheckoutService } from './checkoutService';
@@ -38,6 +40,29 @@ describe('CheckoutService integration', () => {
       const branch = (await repo.cli.execRead(['rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
       assert.equal(head, sha);
       assert.equal(branch, 'HEAD');
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  it('makes the remote branch the upstream of an existing local branch that has none', async () => {
+    const repo = initTempRepository();
+    try {
+      runGit(repo.repoRoot, ['commit', '--allow-empty', '-m', 'base']);
+      const remote = join(repo.repoRoot, '..', `${basename(repo.repoRoot)}-remote.git`);
+      runGit(repo.repoRoot, ['init', '--bare', '-q', remote]);
+      runGit(repo.repoRoot, ['remote', 'add', 'origin', remote]);
+      runGit(repo.repoRoot, ['push', '-q', 'origin', 'HEAD:refs/heads/feature']);
+      runGit(repo.repoRoot, ['fetch', '-q', 'origin']);
+      runGit(repo.repoRoot, ['branch', '--no-track', 'feature', 'origin/feature']);
+
+      const registry = mockCliRegistry(repo.repoRoot, repo.cli);
+      const service = new CheckoutService(mockGitExtensionService([mockRepository(repo.repoRoot)]), registry, mockWorkingTree());
+      await service.checkout(repo.repoRoot, 'origin/feature');
+
+      const upstream = (await repo.cli.execRead(['rev-parse', '--abbrev-ref', 'feature@{upstream}'])).stdout.trim();
+      assert.equal(upstream, 'origin/feature');
+      rmSync(remote, { recursive: true, force: true });
     } finally {
       repo.cleanup();
     }

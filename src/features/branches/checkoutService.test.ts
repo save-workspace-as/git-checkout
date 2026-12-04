@@ -86,6 +86,23 @@ describe('CheckoutService.checkout', () => {
 
     const filterRef = await svc.checkout(REPO, 'origin/feature');
     assert.equal(filterRef, 'feature');
+    assert.deepEqual(writes, [
+      ['checkout', 'feature'],
+      ['branch', '--set-upstream-to', 'origin/feature', 'feature'],
+    ]);
+  });
+
+  it('keeps the upstream an existing local branch already has', async () => {
+    const { cli, writes } = mockGitCli({
+      execRead: async (args) => ({ stdout: args[0] === 'config' ? 'refs/heads/other\n' : '' }),
+    });
+    const svc = new CheckoutService(
+      mockGitExtensionService([mockRepository(REPO)]),
+      mockCliRegistry(REPO, cli),
+      mockWorkingTree(),
+    );
+
+    await svc.checkout(REPO, 'origin/feature');
     assert.deepEqual(writes, [['checkout', 'feature']]);
   });
 
@@ -133,6 +150,7 @@ describe('CheckoutService.checkout', () => {
     assert.deepEqual(writes, [
       ['checkout', 'feature'],
       ['merge', '--ff-only', 'origin/feature'],
+      ['branch', '--set-upstream-to', 'origin/feature', 'feature'],
     ]);
   });
 
@@ -144,7 +162,7 @@ describe('CheckoutService.checkout', () => {
       mockWorkingTree(false),
     );
     await svc.checkout(REPO, 'origin/feature', { localChanges: 'stash' });
-    assert.deepEqual(writes.map((args) => args.slice(0, 2).join(' ')), ['stash push', 'checkout feature', 'stash pop']);
+    assert.deepEqual(writes.map((args) => args.slice(0, 2).join(' ')), ['stash push', 'checkout feature', 'branch --set-upstream-to', 'stash pop']);
   });
 
   it('keeps local changes out of the stash when asked, even with the lean branching setting on', async () => {
@@ -156,7 +174,7 @@ describe('CheckoutService.checkout', () => {
       { ...defaultGitCheckoutSettings, leanBranchingStashOnSwitch: () => true },
     );
     await svc.checkout(REPO, 'origin/feature', { localChanges: 'keep' });
-    assert.deepEqual(writes, [['checkout', 'feature']]);
+    assert.deepEqual(writes.map((args) => args[0]), ['checkout', 'branch']);
   });
 
   it('discards local changes before switching when asked', async () => {
@@ -167,7 +185,7 @@ describe('CheckoutService.checkout', () => {
       mockWorkingTree(false),
     );
     await svc.checkout(REPO, 'origin/feature', { localChanges: 'discard' });
-    assert.deepEqual(writes, [['reset', '--hard'], ['checkout', 'feature']]);
+    assert.deepEqual(writes.map((args) => args[0]), ['reset', 'checkout', 'branch']);
   });
 
   it('falls back to CLI when vscode.git checkout fails', async () => {
