@@ -2,7 +2,7 @@ import type * as vscode from 'vscode';
 import type { GitCliRegistry } from '../../core/gitCliRegistry';
 import type { GitExtensionService } from '../../core/gitExtensionService';
 import type { Repository } from '../../core/vscodeGitApi';
-import type { GitExecOptions } from '../../core/gitCli';
+import type { GitCli, GitExecOptions } from '../../core/gitCli';
 import { withLeanStash } from './leanBranching';
 import type { WorkingTreeService } from '../changes/workingTreeService';
 import {
@@ -100,6 +100,7 @@ export class CheckoutService {
         if (offer) {
           await cli.execWrite(['checkout', offer.localBranch], execOpts);
           await cli.execWrite(['merge', '--ff-only', offer.remoteRef], execOpts);
+          await this.trackWhenUnset(cli, offer.localBranch, offer.remoteRef, execOpts);
           filterRef = offer.localBranch;
           return;
         }
@@ -111,6 +112,7 @@ export class CheckoutService {
         try {
           await cli.execRead(['show-ref', '--verify', `refs/heads/${localBranch}`]);
           await cli.execWrite(['checkout', localBranch], execOpts);
+          await this.trackWhenUnset(cli, localBranch, ref, execOpts);
           filterRef = localBranch;
           return;
         } catch (error) {
@@ -141,6 +143,26 @@ export class CheckoutService {
     });
 
     return filterRef;
+  }
+
+  /**
+   * A local branch that was made without an upstream stays that way when its remote branch is checked out, so pull and
+   * push would ask where to go. The remote branch picked is the natural upstream; one the branch already has is kept.
+   */
+  private async trackWhenUnset(cli: GitCli, localBranch: string, remoteRef: string, execOpts: GitExecOptions): Promise<void> {
+    try {
+      const merge = (await cli.execRead(['config', '--get', `branch.${localBranch}.merge`])).stdout.trim();
+      if (merge) {
+        return;
+      }
+    } catch (error) {
+      log.debug(`${localBranch} has no upstream`, error);
+    }
+    try {
+      await cli.execWrite(['branch', '--set-upstream-to', remoteRef, localBranch], execOpts);
+    } catch (error) {
+      log.warn(`could not make ${remoteRef} the upstream of ${localBranch}`, error);
+    }
   }
 
   private execOptions(token?: vscode.CancellationToken): GitExecOptions {
