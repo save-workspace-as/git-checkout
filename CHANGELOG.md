@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/save-workspace-as/git-checkout/compare/git-checkout-v0.15.0...git-checkout-v0.15.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **branches:** set the upstream when a remote branch is checked out into a local branch that has none ([#115](https://github.com/save-workspace-as/git-checkout/issues/115)) ([7397ca7](https://github.com/save-workspace-as/git-checkout/commit/7397ca7aa86615fd6e245b7fd59435d10ca3b5ba))
+
 ## [0.15.0](https://github.com/save-workspace-as/git-checkout/compare/git-checkout-v0.14.0...git-checkout-v0.15.0) (2026-12-02)
 
 
